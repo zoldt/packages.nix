@@ -3,8 +3,8 @@
 # this flake's own `pkgs`, and exports the packages that build as-is as `packages`.
 {
   config,
-  inputs,
   lib,
+  nixpkgs,
   ...
 }: {
   options.overlayPackages = lib.mkOption {
@@ -21,7 +21,7 @@
       system,
       ...
     }: {
-      _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system}.extend config.flake.overlays.default;
+      _module.args.pkgs = nixpkgs.legacyPackages.${system}.extend config.flake.overlays.default;
 
       # Like Hydra: skip unfree packages and those with `meta.hydraPlatforms = []`
       # (they need an override before they build).

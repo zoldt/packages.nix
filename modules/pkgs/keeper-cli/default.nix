@@ -1,5 +1,10 @@
-{inputs, ...}: let
-  keeper = final: final.callPackage ./_package.nix {inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;};
+{
+  pyproject-build-systems,
+  pyproject-nix,
+  uv2nix,
+  ...
+}: let
+  keeper = final: final.callPackage ./_package.nix {inherit uv2nix pyproject-nix pyproject-build-systems;};
 in {
   overlayPackages = {
     keeper-commander = final: (keeper final).keeper-commander;

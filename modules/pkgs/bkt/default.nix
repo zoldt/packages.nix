@@ -1,3 +1,3 @@
-{inputs, ...}: {
-  overlayPackages.bkt = final: inputs.bkt.packages.${final.stdenv.hostPlatform.system}.bkt;
+{bkt, ...}: {
+  overlayPackages.bkt = final: bkt.packages.${final.stdenv.hostPlatform.system}.bkt;
 }
