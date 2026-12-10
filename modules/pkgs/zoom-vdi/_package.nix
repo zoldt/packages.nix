@@ -13,11 +13,11 @@
 }: let
   unpacked = stdenvNoCC.mkDerivation {
     pname = "zoom-vdi-unpacked";
-    version = "7.0.13.27170";
+    version = "7.2.10.27220";
     src = requireFile {
-      name = "zoomvdi-universal-plugin-ubuntu_7.0.13.deb";
-      sha256 = "03b10hi4l8cai4w1nqparkr9n7y0h1rsnasaw6hxiqyv5kk6hjma";
-      message = "Download zoomvdi-universal-plugin-ubuntu_7.0.13.deb from Zoom, then run nix-prefetch-url on the local file:// URL.";
+      name = "zoomvdi-universal-plugin-ubuntu_7.2.10.deb";
+      sha256 = "1c9kxan7l19q6qqvrr3xa9pirack2i2kz0zcdq0gvylg832yzia6";
+      message = "Download zoomvdi-universal-plugin-ubuntu_7.2.10.deb from Zoom, then run nix-prefetch-url on the local file:// URL.";
     };
     nativeBuildInputs = [dpkg];
     dontUnpack = true;
