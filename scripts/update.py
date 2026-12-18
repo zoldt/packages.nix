@@ -19,6 +19,10 @@ from pathlib import Path
 
 BUILD_DIR = Path("_sources")
 NIX_UPDATE_ARGS = {"cargo": [], "npm": ["--generate-lockfile"]}
+# Resolve npm peer dependencies leniently, as upstream's pnpm does (openwiki
+# 0.10.0 pins a langsmith older than deepagents' peer range). The npm
+# packages build with the same --legacy-peer-deps.
+NIX_UPDATE_ENV = {"cargo": {}, "npm": {"npm_config_legacy_peer_deps": "true"}}
 
 
 def set_path(data: dict, path: str, value: str) -> None:
@@ -106,6 +110,7 @@ def update_dependencies(generated: dict, packages: set[str]) -> None:
                 package,
             ],
             check=True,
+            env=os.environ | NIX_UPDATE_ENV[deps],
         )
 
 

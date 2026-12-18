@@ -1,6 +1,7 @@
 # The npm tarball ships a prebuilt dist/; package-lock.json is generated from
-# it by `nix run .#update` (nix-update --generate-lockfile). Lifecycle scripts
-# are stripped so nothing is built; devDependencies are pruned at install.
+# it by `nix run .#update` (nix-update --generate-lockfile, with npm's
+# --legacy-peer-deps). Lifecycle scripts are stripped so nothing is built;
+# devDependencies are pruned at install.
 {
   lib,
   buildNpmPackage,
@@ -26,6 +27,8 @@ in
     '';
 
     dontNpmBuild = true;
+    # As the lockfile was generated (scripts/update.py).
+    npmFlags = ["--legacy-peer-deps"];
 
     meta = {
       description = "DeepWiki CLI: query DeepWiki docs for GitHub repos";
