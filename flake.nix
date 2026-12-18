@@ -103,8 +103,9 @@
         pkgs = pkgsFor.${system};
       in
         lib.mapAttrs' (name: lib.nameValuePair "pkgs-${name}") (
-          # tabcmd's source is only reachable from the work network.
-          builtins.removeAttrs packages.${system} ["tabcmd"]
+          # Sources CI cannot fetch: tabcmd's is only reachable from the work
+          # network, Citrix's is behind a login (passthru.mirrorFiles).
+          builtins.removeAttrs packages.${system} ["tabcmd" "citrix-workspace-vdi"]
         )
         // {
           workflows = ci.${system}.config.build.check self;
@@ -116,7 +117,7 @@
           modules = import ./checks/modules.nix {
             inherit inputs pkgs system;
             modules = withDefault modules;
-            enable = packageNames;
+            enable = builtins.attrNames packages.${system};
           };
         }
     );

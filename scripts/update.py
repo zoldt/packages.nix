@@ -18,6 +18,10 @@ import tempfile
 from pathlib import Path
 
 BUILD_DIR = Path("_sources")
+# Packages whose installer is behind a login, by the nixpkgs attribute that
+# tracks it: nixpkgs' requireFile pins the release's version and hash, so both
+# are copied from there. CI then opens an issue to put the file on the NAS.
+FROM_NIXPKGS = {"citrix-workspace-vdi": "citrix-workspace"}
 NIX_UPDATE_ARGS = {"cargo": [], "npm": ["--generate-lockfile"]}
 # Resolve npm peer dependencies leniently, as upstream's pnpm does (openwiki
 # 0.10.0 pins a langsmith older than deepagents' peer range). The npm
@@ -94,6 +98,37 @@ def apply(generated: dict) -> dict[str, tuple[dict, dict]]:
     return changed
 
 
+def sync_from_nixpkgs(filter_regex: str | None) -> dict[str, tuple[dict, dict]]:
+    changed = {}
+    for package, attr in FROM_NIXPKGS.items():
+        if filter_regex and not re.search(filter_regex, package):
+            continue
+        pinned = json.loads(
+            subprocess.run(
+                [
+                    "nix",
+                    "eval",
+                    "--json",
+                    "--inputs-from",
+                    ".",
+                    f"nixpkgs#{attr}",
+                    "--apply",
+                    'p: {inherit (p) version; hash = builtins.convertHash {hash = p.src.outputHash; hashAlgo = "sha256"; toHashFormat = "sri";};}',
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+        )
+        hashes_file = Path("packages", package, "hashes.json")
+        old = json.loads(hashes_file.read_text())
+        new = old | pinned
+        if new != old:
+            hashes_file.write_text(json.dumps(new, indent=2) + "\n")
+            changed[package] = (old, new)
+    return changed
+
+
 def update_dependencies(generated: dict, packages: set[str]) -> None:
     for entry in generated.values():
         passthru = entry.get("passthru") or {}
@@ -140,7 +175,7 @@ def main() -> None:
     args = parser.parse_args()
 
     generated = run_nvfetcher(args.filter)
-    changed = apply(generated)
+    changed = apply(generated) | sync_from_nixpkgs(args.filter)
     update_dependencies(generated, set(changed) | set(args.deps))
 
     lines = changelog(changed)

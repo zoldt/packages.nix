@@ -4,17 +4,19 @@ Packages that are in neither nixpkgs nor
 [llm-agents.nix](https://github.com/numtide/llm-agents.nix), with NixOS and
 home-manager modules. The layout follows llm-agents.nix.
 
-| Package              | What                                                                     |
-| -------------------- | ------------------------------------------------------------------------ |
-| `magpie`             | magpie CLI; `magpie serve` is its gateway daemon                         |
-| `magpie-desktop`     | Magpie desktop app                                                       |
-| `grok-build`         | Grok Build's unified CLI, formerly the Cursor CLI (`grok`, `agent`)      |
-| `grok-build-desktop` | Grok Build desktop app, formerly Cursor (`grok-build`)                   |
-| `posit-cli`          | `posit`, the CLI for Posit products (with rsconnect-python)              |
-| `deepwiki-cli`       | DeepWiki CLI                                                             |
-| `openwiki-cli`       | LangChain OpenWiki CLI                                                   |
-| `tredis`             | Terminal UI for Redis                                                    |
-| `tabcmd`             | Tableau's tabcmd; its source is only reachable from the work network     |
+| Package                | What                                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| `magpie`               | magpie CLI; `magpie serve` is its gateway daemon                     |
+| `magpie-desktop`       | Magpie desktop app                                                   |
+| `grok-build`           | Grok Build's unified CLI, formerly the Cursor CLI (`grok`, `agent`)  |
+| `grok-build-desktop`   | Grok Build desktop app, formerly Cursor (`grok-build`)               |
+| `posit-cli`            | `posit`, the CLI for Posit products (with rsconnect-python)          |
+| `deepwiki-cli`         | DeepWiki CLI                                                         |
+| `openwiki-cli`         | LangChain OpenWiki CLI                                               |
+| `tredis`               | Terminal UI for Redis                                                |
+| `tabcmd`               | Tableau's tabcmd; its source is only reachable from the work network |
+| `citrix-workspace-vdi` | nixpkgs' Citrix Workspace with Zoom's VDI plugin linked in           |
+| `zoom-vdi`             | Zoom's VDI plugin for Linux                                          |
 
 nixpkgs' `grok-build` and `code-cursor` are the older Grok CLI (`cli/stable`)
 and pre-rename Cursor; these track the unified CLI and the current desktop app.
@@ -42,6 +44,20 @@ Each package has `programs.<name>.enable` and `programs.<name>.package`.
 
 Or take the packages directly, as `inputs.packages-nix.packages.<system>.<name>`
 or through `overlays.default`, which builds them against your nixpkgs.
+
+## Installers behind a login
+
+Citrix's tarball can't be downloaded by a script, so `citrix-workspace-vdi`
+pins the version and hash nixpkgs tracks and fetches the file from a mirror:
+
+```nix
+pkgs.citrix-workspace-vdi.override {mirror = "https://files.example/packages";}
+```
+
+When a new one is pinned, CI opens an issue ("Put linuxx64-….tar.gz on the
+NAS"). Without `mirror`, the file must already be in the store (requireFile).
+Zoom publishes no version feed for its Linux VDI plugin; bump
+`packages/zoom-vdi/hashes.json` by hand.
 
 ## Layout
 

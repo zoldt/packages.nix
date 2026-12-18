@@ -53,6 +53,37 @@ in {
         }
       ];
     };
+
+    # Installers behind a login are fetched from the NAS (a package's
+    # passthru.mirrorFiles); each new one gets an issue saying to put it there.
+    jobs.mirror-files = {
+      "if" = "github.event_name == 'push'";
+      permissions = {
+        contents = "read";
+        issues = "write";
+      };
+      steps = [
+        checkout
+        installNix
+        {
+          name = "Open an issue for each file the NAS needs";
+          env.GH_TOKEN = "\${{ github.token }}";
+          run = ''
+            nix eval --json .#packages.x86_64-linux --apply '
+              ps: builtins.concatMap (p: p.mirrorFiles or []) (builtins.attrValues ps)
+            ' | jq -c '.[]' | while read -r file; do
+              name=$(jq -r .name <<< "$file")
+              title="Put $name on the NAS"
+              existing=$(gh issue list --state all --search "\"$title\" in:title" --json title \
+                --jq "map(select(.title == \"$title\")) | length")
+              [[ "$existing" == 0 ]] || continue
+              jq -r '"Download `\(.name)` from \(.homepage) and put it in `data/packages/` on the NAS, where hosts fetch it (sha256 `\(.hash)`). Close this once it is there."' <<< "$file" \
+                | gh issue create --title "$title" --body-file -
+            done
+          '';
+        }
+      ];
+    };
   };
 
   workflows.".github/workflows/update.yaml" = {
