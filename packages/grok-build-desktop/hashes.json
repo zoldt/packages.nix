@@ -1,0 +1,8 @@
+{
+  "version": "3.35.4",
+  "commit": "212f328bc5d0111a7380463c78912885b648b440",
+  "hashes": {
+    "x86_64-linux": "sha256-smbGHO9vVAFxR9K6Rw3Wp9Xt7XEewiyhoJJILLWj/Gk=",
+    "aarch64-linux": "sha256-X3XdgqJcgvQgEov7zLVNaaMXxJKAzHNwdV9WBIw2mdE="
+  }
+}

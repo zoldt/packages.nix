@@ -1,0 +1,95 @@
+# Where `nix run .#update` (scripts/update.py) looks for new versions.
+#
+# nvfetcher checks each entry's upstream version (src.*) and prefetches its
+# source (fetch.*). The updater copies the result into
+# packages/<passthru.package>/hashes.json:
+#
+#   passthru.hash           JSON path the source hash goes to (default "hash")
+#   passthru.version        JSON path the version goes to (default "version")
+#   passthru.version_regex  instead, split the version into the JSON keys named
+#                           by the regex's groups
+#   passthru.deps           "cargo" or "npm": nix-update then refreshes the
+#                           dependency hash (and npm's package-lock.json)
+#
+# Entries of one package must agree on the version. tabcmd is not here: its
+# source is only reachable from the work network.
+
+# magpie releases on GitHub, and serves the binaries from usemagpie.ai.
+[magpie-x86_64-linux]
+src.github = "yetone/magpie"
+src.prefix = "v"
+fetch.url = "https://usemagpie.ai/files/v$ver/magpie-cli-linux-amd64"
+passthru = { package = "magpie", hash = "hashes.x86_64-linux" }
+
+[magpie-aarch64-linux]
+src.github = "yetone/magpie"
+src.prefix = "v"
+fetch.url = "https://usemagpie.ai/files/v$ver/magpie-cli-linux-arm64"
+passthru = { package = "magpie", hash = "hashes.aarch64-linux" }
+
+[magpie-desktop-x86_64-linux]
+src.github = "yetone/magpie"
+src.prefix = "v"
+fetch.url = "https://usemagpie.ai/files/v$ver/magpie-linux-amd64"
+passthru = { package = "magpie-desktop", hash = "hashes.x86_64-linux" }
+
+[magpie-desktop-aarch64-linux]
+src.github = "yetone/magpie"
+src.prefix = "v"
+fetch.url = "https://usemagpie.ai/files/v$ver/magpie-linux-arm64"
+passthru = { package = "magpie-desktop", hash = "hashes.aarch64-linux" }
+
+[magpie-desktop-icon]
+src.github = "yetone/magpie"
+src.prefix = "v"
+fetch.url = "https://raw.githubusercontent.com/yetone/magpie/v$ver/site/public/img/icon-256.png"
+passthru = { package = "magpie-desktop", hash = "icon" }
+
+# The installer's feed (https://x.ai/cli/unified/install.sh).
+[grok-build-x86_64-linux]
+src.cmd = "curl -fsSL https://x.ai/cli/unified/latest"
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-linux-x86_64"
+passthru = { package = "grok-build", hash = "hashes.x86_64-linux" }
+
+[grok-build-aarch64-linux]
+src.cmd = "curl -fsSL https://x.ai/cli/unified/latest"
+fetch.url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-$ver-linux-aarch64"
+passthru = { package = "grok-build", hash = "hashes.aarch64-linux" }
+
+# Download URLs hold a commit as well as the version, so the "version" here is
+# the URL's path, which version_regex splits.
+[grok-build-desktop-x86_64-linux]
+src.cmd = "curl -fsSL https://api2.cursor.sh/updates/api/download/stable/linux-x64/cursor | jq -er '.downloadUrl | ltrimstr(\"https://downloads.cursor.com/production/\")'"
+fetch.url = "https://downloads.cursor.com/production/$ver"
+passthru = { package = "grok-build-desktop", hash = "hashes.x86_64-linux", version_regex = '^(?P<commit>[0-9a-f]{40})/linux/x64/Cursor-(?P<version>[0-9.]+)-x86_64\.AppImage$' }
+
+[grok-build-desktop-aarch64-linux]
+src.cmd = "curl -fsSL https://api2.cursor.sh/updates/api/download/stable/linux-arm64/cursor | jq -er '.downloadUrl | ltrimstr(\"https://downloads.cursor.com/production/\")'"
+fetch.url = "https://downloads.cursor.com/production/$ver"
+passthru = { package = "grok-build-desktop", hash = "hashes.aarch64-linux", version_regex = '^(?P<commit>[0-9a-f]{40})/linux/arm64/Cursor-(?P<version>[0-9.]+)-aarch64\.AppImage$' }
+
+[posit-cli]
+src.pypi = "posit-cli"
+fetch.url = "https://files.pythonhosted.org/packages/source/p/posit-cli/posit_cli-$ver.tar.gz"
+passthru = { package = "posit-cli" }
+
+[posit-cli-rsconnect-python]
+src.pypi = "rsconnect-python"
+fetch.url = "https://files.pythonhosted.org/packages/source/r/rsconnect-python/rsconnect_python-$ver.tar.gz"
+passthru = { package = "posit-cli", version = "rsconnect-python.version", hash = "rsconnect-python.hash" }
+
+[tredis]
+src.github = "huseyinbabal/tredis"
+src.prefix = "v"
+fetch.tarball = "https://github.com/huseyinbabal/tredis/archive/refs/tags/v$ver.tar.gz"
+passthru = { package = "tredis", deps = "cargo" }
+
+[deepwiki-cli]
+src.cmd = "curl -fsSL https://registry.npmjs.org/@seflless/deepwiki/latest | jq -er .version"
+fetch.url = "https://registry.npmjs.org/@seflless/deepwiki/-/deepwiki-$ver.tgz"
+passthru = { package = "deepwiki-cli", deps = "npm" }
+
+[openwiki-cli]
+src.cmd = "curl -fsSL https://registry.npmjs.org/openwiki/latest | jq -er .version"
+fetch.url = "https://registry.npmjs.org/openwiki/-/openwiki-$ver.tgz"
+passthru = { package = "openwiki-cli", deps = "npm" }
