@@ -95,9 +95,11 @@
       };
     });
 
-    # nvfetcher, and the curl and jq its src.cmd entries call.
+    # nvfetcher, and the curl and jq its src.cmd entries call. Its cargo_lock
+    # extraction imports <nixpkgs>, so that is this flake's nixpkgs.
     devShells = eachSystem (system: {
       default = pkgsFor.${system}.mkShellNoCC {
+        env.NIX_PATH = "nixpkgs=${nixpkgs}";
         packages = [
           inputs.nvfetcher.packages.${system}.default
           pkgsFor.${system}.curl
