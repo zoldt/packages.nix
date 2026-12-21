@@ -5,25 +5,16 @@
   flake,
   stdenv,
   buildVscode,
-  fetchurl,
+  sources,
   appimageTools,
   commandLineArgs ? "",
 }: let
-  data = lib.importJSON ./hashes.json;
-  platforms = {
-    x86_64-linux = {
-      dir = "x64";
-      arch = "x86_64";
-    };
-    aarch64-linux = {
-      dir = "arm64";
-      arch = "aarch64";
-    };
-  };
-  inherit (stdenv.hostPlatform) system;
-  platform = platforms.${system};
+  platforms = ["x86_64-linux" "aarch64-linux"];
+  source = sources."grok-build-desktop-${stdenv.hostPlatform.system}";
   pname = "grok-build-desktop";
-  inherit (data) version;
+  # nvfetcher's version is the download path,
+  # <commit>/linux/<dir>/Cursor-<version>-<arch>.AppImage.
+  version = builtins.elemAt (builtins.match ".*/Cursor-([0-9.]+)-[^/]*" source.version) 0;
 in
   (buildVscode {
     inherit pname version commandLineArgs;
@@ -41,15 +32,12 @@ in
 
     src = appimageTools.extract {
       inherit pname version;
-      src = fetchurl {
-        url = "https://downloads.cursor.com/production/${data.commit}/linux/${platform.dir}/Cursor-${version}-${platform.arch}.AppImage";
-        hash = data.hashes.${system};
-      };
+      inherit (source) src;
     };
     sourceRoot = "${pname}-${version}-extracted/usr/share/cursor";
 
     tests = {};
-    # Updated by nix run .#update (nvfetcher.toml).
+    # Updated by nvfetcher (nvfetcher.toml).
     updateScript = null;
     # Cursor's launcher resolves its own VSCODE_PATH.
     patchVSCodePath = false;
@@ -59,7 +47,7 @@ in
       homepage = "https://grok.com/product/build";
       license = flake.lib.licenses.unfree;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-      platforms = builtins.attrNames platforms;
+      inherit platforms;
       mainProgram = "grok-build";
     };
   }).overrideAttrs (old: {

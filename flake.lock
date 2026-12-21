@@ -158,26 +158,6 @@
         "type": "github"
       }
     },
-    "nix-update": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797358015,
-        "narHash": "sha256-VJuwtus1yeOFZ2+LIDbWZcmWH8yJiY9ZdlNK+KRZI9s=",
-        "owner": "Mic92",
-        "repo": "nix-update",
-        "rev": "c0642193f0f4bd8b0c6698d5be2dd86bfbad24fe",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "nix-update",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795234589,
@@ -217,7 +197,6 @@
       "inputs": {
         "actions-nix": "actions-nix",
         "home-manager": "home-manager",
-        "nix-update": "nix-update",
         "nixpkgs": "nixpkgs",
         "nvfetcher": "nvfetcher"
       }

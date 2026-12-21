@@ -1,7 +1,8 @@
 # Zoom's VDI plugin, linked into ../citrix-workspace-vdi: Zoom's audio and
 # video run on this machine instead of through the remote desktop. Zoom
-# publishes no version feed for the Linux plugin, so updates are by hand: the
-# version is on https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063810.
+# publishes no version feed for the Linux plugin, so updates are by hand: set
+# version and hash below from
+# https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063810.
 {
   lib,
   flake,
@@ -16,15 +17,15 @@
   libxext,
   libxcb,
 }: let
-  data = lib.importJSON ./hashes.json;
+  version = "7.2.10.27220";
   # The .deb is named for the first three parts of the version.
-  shortVersion = lib.concatStringsSep "." (lib.take 3 (lib.splitString "." data.version));
+  shortVersion = lib.concatStringsSep "." (lib.take 3 (lib.splitString "." version));
   unpacked = stdenvNoCC.mkDerivation {
     pname = "zoom-vdi-unpacked";
-    inherit (data) version;
+    inherit version;
     src = fetchurl {
-      url = "https://cdn.zoom.us/prod/vdi/${data.version}/zoomvdi-universal-plugin-ubuntu_${shortVersion}.deb";
-      inherit (data) hash;
+      url = "https://cdn.zoom.us/prod/vdi/${version}/zoomvdi-universal-plugin-ubuntu_${shortVersion}.deb";
+      hash = "sha256-RsXvxUCP+v0AbuyDP0UUk6kcb1J95LwxNjgFeqzqM7E=";
     };
     nativeBuildInputs = [dpkg];
     dontUnpack = true;

@@ -2,11 +2,15 @@
 # (actions.nix). The `workflows` check fails when the two differ.
 #
 # Each other file here is one workflow: <name>.nix renders to
-# .github/workflows/<name>.yaml. It is a function of `lib` and the values in
-# `shared` below, returning the workflow.
-{lib, ...}: let
+# .github/workflows/<name>.yaml. It is a function of `lib`, the values in
+# `shared` below and `mirrored` (from flake.nix), returning the workflow.
+{
+  lib,
+  mirrored,
+  ...
+}: let
   shared = {
-    inherit lib;
+    inherit lib mirrored;
     checkout = {uses = "actions/checkout@v7";};
     installNix = {
       uses = "cachix/install-nix-action@v32";

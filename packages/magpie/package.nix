@@ -3,24 +3,15 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  sources,
   autoPatchelfHook,
 }: let
-  data = lib.importJSON ./hashes.json;
-  platforms = {
-    x86_64-linux = "amd64";
-    aarch64-linux = "arm64";
-  };
-  inherit (stdenv.hostPlatform) system;
+  platforms = ["x86_64-linux" "aarch64-linux"];
+  source = sources."magpie-${stdenv.hostPlatform.system}";
 in
   stdenv.mkDerivation {
     pname = "magpie";
-    inherit (data) version;
-
-    src = fetchurl {
-      url = "https://usemagpie.ai/files/v${data.version}/magpie-cli-linux-${platforms.${system}}";
-      hash = data.hashes.${system};
-    };
+    inherit (source) version src;
 
     dontUnpack = true;
     nativeBuildInputs = [autoPatchelfHook];
@@ -36,7 +27,7 @@ in
       homepage = "https://github.com/yetone/magpie";
       license = lib.licenses.mit;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-      platforms = builtins.attrNames platforms;
+      inherit platforms;
       mainProgram = "magpie";
     };
   }

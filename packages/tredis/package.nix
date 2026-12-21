@@ -1,33 +1,23 @@
 {
   lib,
   rustPlatform,
-  fetchFromGitHub,
+  sources,
   pkg-config,
   openssl,
-}: let
-  data = lib.importJSON ./hashes.json;
-in
-  rustPlatform.buildRustPackage (finalAttrs: {
-    pname = "tredis";
-    inherit (data) version;
+}:
+rustPlatform.buildRustPackage {
+  inherit (sources.tredis) pname src;
+  version = lib.removePrefix "v" sources.tredis.version;
+  cargoLock = sources.tredis.cargoLock."Cargo.lock";
 
-    src = fetchFromGitHub {
-      owner = "huseyinbabal";
-      repo = "tredis";
-      tag = "v${finalAttrs.version}";
-      inherit (data) hash;
-    };
+  nativeBuildInputs = [pkg-config];
+  buildInputs = [openssl];
+  env.OPENSSL_NO_VENDOR = true;
 
-    inherit (data) cargoHash;
-
-    nativeBuildInputs = [pkg-config];
-    buildInputs = [openssl];
-    env.OPENSSL_NO_VENDOR = true;
-
-    meta = {
-      description = "Terminal UI for Redis";
-      homepage = "https://github.com/huseyinbabal/tredis";
-      license = lib.licenses.mit;
-      mainProgram = "tredis";
-    };
-  })
+  meta = {
+    description = "Terminal UI for Redis";
+    homepage = "https://github.com/huseyinbabal/tredis";
+    license = lib.licenses.mit;
+    mainProgram = "tredis";
+  };
+}

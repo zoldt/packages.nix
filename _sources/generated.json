@@ -1,0 +1,163 @@
+{
+    "grok-build-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-xECD5TAruerparbSqLZQnSbocd7DVoMt0+YMTL9/Tw4=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-aarch64"
+        },
+        "version": "2.0.25"
+    },
+    "grok-build-desktop-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-desktop-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-jquYHJ33wC8WzhDWozyvFrsJjwIzlh4Hx5bhdD6S0fg=",
+            "type": "url",
+            "url": "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/arm64/Cursor-3.35.11-aarch64.AppImage"
+        },
+        "version": "5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/arm64/Cursor-3.35.11-aarch64.AppImage"
+    },
+    "grok-build-desktop-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-desktop-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-zKnn2BIQuyx3zu7au9t8DWJePcneM/tT6bqZhacgB+s=",
+            "type": "url",
+            "url": "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-3.35.11-x86_64.AppImage"
+        },
+        "version": "5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-3.35.11-x86_64.AppImage"
+    },
+    "grok-build-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "grok-build-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-vqtVh02ADQwSlG80nyUI6Dxkz0dzwD83dhHa/PMOb28=",
+            "type": "url",
+            "url": "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-2.0.25-linux-x86_64"
+        },
+        "version": "2.0.25"
+    },
+    "magpie-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "magpie-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-nBqR7uaFF/e2HABIfgXeoGRMVvxEjCrq8qc+C4N6/mk=",
+            "type": "url",
+            "url": "https://usemagpie.ai/files/v0.1.7041/magpie-cli-linux-arm64"
+        },
+        "version": "0.1.7041"
+    },
+    "magpie-desktop-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "magpie-desktop-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-nsYYEIx5ZZZj9gF91p74FwW5tdDr2gVR0iCk3HAharQ=",
+            "type": "url",
+            "url": "https://usemagpie.ai/files/v0.1.7041/magpie-linux-arm64"
+        },
+        "version": "0.1.7041"
+    },
+    "magpie-desktop-icon": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "magpie-desktop-icon",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-V0N8ZZbgWo/PxC1CiMAwqgDthraf411GTWnXAmFQxwQ=",
+            "type": "url",
+            "url": "https://raw.githubusercontent.com/yetone/magpie/v0.1.7041/site/public/img/icon-256.png"
+        },
+        "version": "0.1.7041"
+    },
+    "magpie-desktop-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "magpie-desktop-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-rwl5RZ7KaHb58zf7qbeqIb5Wb2Mwlt4D16pEeGZHYhQ=",
+            "type": "url",
+            "url": "https://usemagpie.ai/files/v0.1.7041/magpie-linux-amd64"
+        },
+        "version": "0.1.7041"
+    },
+    "magpie-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "magpie-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-3GqrOQjmSvlB5CW9YzaHgcXIxXqa0+SHQ6f3picadg4=",
+            "type": "url",
+            "url": "https://usemagpie.ai/files/v0.1.7041/magpie-cli-linux-amd64"
+        },
+        "version": "0.1.7041"
+    },
+    "tredis": {
+        "cargoLock": {
+            "Cargo.lock": [
+                "sha256-AKyQQ7W0LOsxGUtGxnOAN90SaGAQC4ReYjtAXN9+lYQ=/Cargo.lock",
+                {}
+            ]
+        },
+        "date": null,
+        "extract": null,
+        "name": "tredis",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "huseyinbabal",
+            "repo": "tredis",
+            "rev": "v1.2.0",
+            "sha256": "sha256-AKyQQ7W0LOsxGUtGxnOAN90SaGAQC4ReYjtAXN9+lYQ=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v1.2.0"
+    }
+}

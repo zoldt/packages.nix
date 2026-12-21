@@ -4,52 +4,35 @@
 #   nix run .#render-workflows
 # Or commit to trigger the pre-commit hook if enabled.
 jobs:
-  packages:
+  sources:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
     - uses: cachix/install-nix-action@v32
       with:
         github_access_token: ${{ secrets.GITHUB_TOKEN }}
-    - name: Restore nvfetcher state
-      uses: actions/cache@v6
-      with:
-        key: nvfetcher-${{ hashFiles('nvfetcher.toml') }}-${{ github.run_id }}
-        path: _sources
-        restore-keys: nvfetcher-${{ hashFiles('nvfetcher.toml') }}-
     - env:
-        FILTER: ${{ inputs.filter }}
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      name: Update packages
+        GITHUB_TOKEN: ${{ github.token }}
+      name: Run nvfetcher
       run: |-
-        nix run .#update -- ${FILTER:+--filter "$FILTER"} --changelog "$RUNNER_TEMP/changelog"
-        {
-          echo 'Updated by `nix run .#update` (nvfetcher, nix-update):'
-          echo
-          sed 's/^/- /' "$RUNNER_TEMP/changelog"
-        } > "$RUNNER_TEMP/body.md"
-    - name: Open pull request
-      uses: peter-evans/create-pull-request@v8
+        printf '[keys]\ngithub = "%s"\n' "$GITHUB_TOKEN" > "$RUNNER_TEMP/keyfile.toml"
+        nix develop -c nvfetcher --keyfile "$RUNNER_TEMP/keyfile.toml" -l "$RUNNER_TEMP/changelog"
+    - uses: peter-evans/create-pull-request@v8
       with:
-        add-paths: packages/**
-        body-path: ${{ runner.temp }}/body.md
-        branch: update/packages
-        commit-message: Update packages
+        add-paths: _sources/**
+        body-path: ${{ runner.temp }}/changelog
+        branch: update/sources
+        commit-message: Update sources
         delete-branch: true
         labels: dependencies
-        title: Update packages
+        title: Update sources
         token: ${{ secrets.PR_TOKEN || github.token }}
     timeout-minutes: 120
 name: Update
 'on':
   schedule:
   - cron: 0 6 * * *
-  workflow_dispatch:
-    inputs:
-      filter:
-        default: ''
-        description: 'Only update nvfetcher entries matching this regex (empty: all)'
-        required: false
+  workflow_dispatch: {}
 permissions:
   contents: write
   pull-requests: write

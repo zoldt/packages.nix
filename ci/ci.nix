@@ -3,6 +3,7 @@
 {
   checkout,
   installNix,
+  mirrored,
   ...
 }: {
   name = "CI";
@@ -43,9 +44,11 @@
   };
 
   # Installers behind a login are fetched from the NAS (a package's
-  # passthru.mirrorFiles); each new one gets an issue saying to put it there.
-  jobs.mirror-files = {
+  # passthru.mirrorFile); each new one gets an issue saying to put it there.
+  # create-an-issue skips a title it has used before, open or closed.
+  jobs.mirror-file = {
     "if" = "github.event_name == 'push'";
+    strategy.matrix.package = mirrored;
     permissions = {
       contents = "read";
       issues = "write";
@@ -54,21 +57,20 @@
       checkout
       installNix
       {
-        name = "Open an issue for each file the NAS needs";
-        env.GH_TOKEN = "\${{ github.token }}";
+        name = "Read the file's name, hash and homepage";
         run = ''
-          nix eval --json .#packages.x86_64-linux --apply '
-            ps: builtins.concatMap (p: p.mirrorFiles or []) (builtins.attrValues ps)
-          ' | jq -c '.[]' | while read -r file; do
-            name=$(jq -r .name <<< "$file")
-            title="Put $name on the NAS"
-            existing=$(gh issue list --state all --search "\"$title\" in:title" --json title \
-              --jq "map(select(.title == \"$title\")) | length")
-            [[ "$existing" == 0 ]] || continue
-            jq -r '"Download `\(.name)` from \(.homepage) and put it in `data/packages/` on the NAS, where hosts fetch it (sha256 `\(.hash)`). Close this once it is there."' <<< "$file" \
-              | gh issue create --title "$title" --body-file -
-          done
+          nix eval --json .#packages.x86_64-linux.''${{ matrix.package }}.mirrorFile \
+            | jq -r 'to_entries[] | "FILE_\(.key | ascii_upcase)=\(.value)"' >> "$GITHUB_ENV"
         '';
+      }
+      {
+        uses = "JasonEtco/create-an-issue@v2";
+        env.GITHUB_TOKEN = "\${{ github.token }}";
+        "with" = {
+          filename = ".github/mirror-file.md";
+          search_existing = "all";
+          update_existing = false;
+        };
       }
     ];
   };

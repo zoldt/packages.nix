@@ -10,14 +10,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # CI: workflows are generated from ci/ by actions.nix; the updater runs
-    # nvfetcher (versions, sources) and nix-update (dependency hashes).
+    # CI: workflows are generated from ci/ by actions.nix; nvfetcher
+    # (nvfetcher.toml, in the dev shell) keeps _sources/ current.
     actions-nix = {
       url = "github:nialov/actions.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-update = {
-      url = "github:Mic92/nix-update";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nvfetcher = {
@@ -43,11 +39,14 @@
 
     # Every package under packages/, built against the given package set. Each
     # package.nix is called from a scope holding the other packages too, plus
-    # `flake` for `flake.lib.licenses`.
+    # `flake` for `flake.lib.licenses` and `sources`, nvfetcher's output.
     mkPackagesFor = pkgs: let
       scope = lib.makeScope pkgs.newScope (
         scope:
-          {flake = self;}
+          {
+            flake = self;
+            sources = scope.callPackage ./_sources/generated.nix {};
+          }
           // lib.genAttrs packageNames (name: scope.callPackage ./packages/${name}/package.nix {})
       );
     in
@@ -68,7 +67,15 @@
     );
     withDefault = modules: modules // {default.imports = builtins.attrValues modules;};
 
-    ci = eachSystem (system: inputs.actions-nix.lib.evalModule pkgsFor.${system} ./ci);
+    ci = eachSystem (system:
+      inputs.actions-nix.lib.evalModule pkgsFor.${system} {
+        imports = [./ci];
+        # Packages whose source CI cannot fetch (passthru.mirrorFile); the CI
+        # workflow opens an issue to put each new file on the NAS.
+        _module.args.mirrored = builtins.attrNames (
+          lib.filterAttrs (_: p: p ? mirrorFile) packages.x86_64-linux
+        );
+      });
   in {
     lib = import ./lib {inherit inputs;};
 
@@ -81,14 +88,6 @@
     homeModules = withDefault modules;
 
     apps = eachSystem (system: {
-      update = {
-        type = "app";
-        program = lib.getExe (pkgsFor.${system}.callPackage ./scripts/update.nix {
-          nvfetcher = inputs.nvfetcher.packages.${system}.default;
-          nix-update = inputs.nix-update.packages.${system}.default;
-        });
-        meta.description = "Update package versions and hashes";
-      };
       render-workflows = {
         type = "app";
         program = lib.getExe ci.${system}.config.build.renderWorkflows;
@@ -96,22 +95,38 @@
       };
     });
 
-    formatter = eachSystem (system: pkgsFor.${system}.alejandra);
+    # nvfetcher, and the curl and jq its src.cmd entries call.
+    devShells = eachSystem (system: {
+      default = pkgsFor.${system}.mkShellNoCC {
+        packages = [
+          inputs.nvfetcher.packages.${system}.default
+          pkgsFor.${system}.curl
+          pkgsFor.${system}.jq
+        ];
+      };
+    });
+
+    # alejandra, leaving nvfetcher's _sources/ as nvfetcher writes it.
+    formatter = eachSystem (system:
+      pkgsFor.${system}.writeShellApplication {
+        name = "fmt";
+        text = ''exec ${lib.getExe pkgsFor.${system}.alejandra} --exclude ./_sources "''${@:-.}"'';
+      });
 
     checks = eachSystem (
       system: let
         pkgs = pkgsFor.${system};
       in
         lib.mapAttrs' (name: lib.nameValuePair "pkgs-${name}") (
-          # Sources CI cannot fetch: tabcmd's is only reachable from the work
-          # network, Citrix's is behind a login (passthru.mirrorFiles).
-          builtins.removeAttrs packages.${system} ["tabcmd" "citrix-workspace-vdi"]
+          # Citrix's source is behind a login (passthru.mirrorFile).
+          builtins.removeAttrs packages.${system} ["citrix-workspace-vdi"]
         )
         // {
           workflows = ci.${system}.config.build.check self;
 
           formatting = pkgs.runCommandLocal "formatting" {} ''
-            ${lib.getExe pkgs.alejandra} --check ${self} && touch $out
+            cd ${self}
+            ${lib.getExe pkgs.alejandra} --check --exclude ./_sources . && touch $out
           '';
 
           modules = import ./checks/modules.nix {

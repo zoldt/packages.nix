@@ -6,28 +6,19 @@
   lib,
   flake,
   stdenvNoCC,
-  fetchurl,
+  sources,
   makeWrapper,
   versionCheckHook,
   writableTmpDirAsHomeHook,
 }: let
-  data = lib.importJSON ./hashes.json;
-  platforms = {
-    x86_64-linux = "linux-x86_64";
-    aarch64-linux = "linux-aarch64";
-  };
-  inherit (stdenvNoCC.hostPlatform) system;
+  platforms = ["x86_64-linux" "aarch64-linux"];
+  source = sources."grok-build-${stdenvNoCC.hostPlatform.system}";
   # The names upstream's installer links to agent-host.
   names = ["grok" "agent" "agent-host" "cursor-agent"];
 in
   stdenvNoCC.mkDerivation {
     pname = "grok-build";
-    inherit (data) version;
-
-    src = fetchurl {
-      url = "https://storage.googleapis.com/grok-build-public-artifacts/cli/unified/agent-host-${data.version}-${platforms.${system}}";
-      hash = data.hashes.${system};
-    };
+    inherit (source) version src;
 
     dontUnpack = true;
     dontStrip = true;
@@ -54,7 +45,7 @@ in
       homepage = "https://x.ai/cli";
       license = flake.lib.licenses.unfree;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-      platforms = builtins.attrNames platforms;
+      inherit platforms;
       mainProgram = "grok";
     };
   }

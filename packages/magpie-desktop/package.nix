@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  sources,
   autoPatchelfHook,
   wrapGAppsHook3,
   makeDesktopItem,
@@ -15,25 +15,13 @@
   webkitgtk_4_1,
   libsoup_3,
 }: let
-  data = lib.importJSON ./hashes.json;
-  platforms = {
-    x86_64-linux = "amd64";
-    aarch64-linux = "arm64";
-  };
-  inherit (stdenv.hostPlatform) system;
+  platforms = ["x86_64-linux" "aarch64-linux"];
+  source = sources."magpie-desktop-${stdenv.hostPlatform.system}";
 in
   stdenv.mkDerivation {
     pname = "magpie-desktop";
-    inherit (data) version;
-
-    src = fetchurl {
-      url = "https://usemagpie.ai/files/v${data.version}/magpie-linux-${platforms.${system}}";
-      hash = data.hashes.${system};
-    };
-    icon = fetchurl {
-      url = "https://raw.githubusercontent.com/yetone/magpie/v${data.version}/site/public/img/icon-256.png";
-      hash = data.icon;
-    };
+    inherit (source) version src;
+    icon = sources.magpie-desktop-icon.src;
 
     dontUnpack = true;
     nativeBuildInputs = [autoPatchelfHook wrapGAppsHook3 copyDesktopItems];
@@ -59,7 +47,7 @@ in
       homepage = "https://github.com/yetone/magpie";
       license = lib.licenses.mit;
       sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-      platforms = builtins.attrNames platforms;
+      inherit platforms;
       mainProgram = "magpie-desktop";
     };
   }
