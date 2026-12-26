@@ -78,6 +78,22 @@
       sha256 = "sha256-3GqrOQjmSvlB5CW9YzaHgcXIxXqa0+SHQ6f3picadg4=";
     };
   };
+  stakpak-aarch64-linux = {
+    pname = "stakpak-aarch64-linux";
+    version = "0.3.88";
+    src = fetchurl {
+      url = "https://github.com/stakpak/agent/releases/download/v0.3.88/stakpak-linux-aarch64.tar.gz";
+      sha256 = "sha256-gxK2EbWmNep0EVVfCCsPs7bWRPmQB9LGofMPxsE+cl0=";
+    };
+  };
+  stakpak-x86_64-linux = {
+    pname = "stakpak-x86_64-linux";
+    version = "0.3.88";
+    src = fetchurl {
+      url = "https://github.com/stakpak/agent/releases/download/v0.3.88/stakpak-linux-x86_64.tar.gz";
+      sha256 = "sha256-HpI9a2Mua9p0Oz9IxAkU9leFNHhkfCbQpHcpp3KEkMY=";
+    };
+  };
   tredis = {
     pname = "tredis";
     version = "v1.2.0";

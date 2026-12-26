@@ -134,6 +134,36 @@
         },
         "version": "0.1.7041"
     },
+    "stakpak-aarch64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "stakpak-aarch64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-gxK2EbWmNep0EVVfCCsPs7bWRPmQB9LGofMPxsE+cl0=",
+            "type": "url",
+            "url": "https://github.com/stakpak/agent/releases/download/v0.3.88/stakpak-linux-aarch64.tar.gz"
+        },
+        "version": "0.3.88"
+    },
+    "stakpak-x86_64-linux": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "stakpak-x86_64-linux",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-HpI9a2Mua9p0Oz9IxAkU9leFNHhkfCbQpHcpp3KEkMY=",
+            "type": "url",
+            "url": "https://github.com/stakpak/agent/releases/download/v0.3.88/stakpak-linux-x86_64.tar.gz"
+        },
+        "version": "0.3.88"
+    },
     "tredis": {
         "cargoLock": {
             "Cargo.lock": [

@@ -10,6 +10,7 @@ home-manager modules. The layout follows llm-agents.nix.
 | `magpie-desktop`       | Magpie desktop app                                                  |
 | `grok-build`           | Grok Build's unified CLI, formerly the Cursor CLI (`grok`, `agent`) |
 | `grok-build-desktop`   | Grok Build desktop app, formerly Cursor (`grok-build`)              |
+| `stakpak`              | DevOps agent with an Autopilot daemon                               |
 | `tredis`               | Terminal UI for Redis                                               |
 | `citrix-workspace-vdi` | nixpkgs' Citrix Workspace with Zoom's VDI plugin linked in          |
 | `zoom-vdi`             | Zoom's VDI plugin for Linux                                         |
