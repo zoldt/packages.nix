@@ -16,18 +16,18 @@
   };
   grok-build-desktop-aarch64-linux = {
     pname = "grok-build-desktop-aarch64-linux";
-    version = "5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/arm64/Cursor-3.35.11-aarch64.AppImage";
+    version = "5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/arm64/Cursor-3.36.4-aarch64.AppImage";
     src = fetchurl {
-      url = "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/arm64/Cursor-3.35.11-aarch64.AppImage";
-      sha256 = "sha256-jquYHJ33wC8WzhDWozyvFrsJjwIzlh4Hx5bhdD6S0fg=";
+      url = "https://downloads.cursor.com/production/5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/arm64/Cursor-3.36.4-aarch64.AppImage";
+      sha256 = "sha256-PqF1SstGjJ3r+ZtyFYsS2IFzJqwKC34u32mEujn+rkI=";
     };
   };
   grok-build-desktop-x86_64-linux = {
     pname = "grok-build-desktop-x86_64-linux";
-    version = "5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-3.35.11-x86_64.AppImage";
+    version = "5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/x64/Cursor-3.36.4-x86_64.AppImage";
     src = fetchurl {
-      url = "https://downloads.cursor.com/production/5f33098fd15d430a926ed47b4670d4ee2d1ee805/linux/x64/Cursor-3.35.11-x86_64.AppImage";
-      sha256 = "sha256-zKnn2BIQuyx3zu7au9t8DWJePcneM/tT6bqZhacgB+s=";
+      url = "https://downloads.cursor.com/production/5bc9968f8fd296fb222e9752a5194c9ae05aa76c/linux/x64/Cursor-3.36.4-x86_64.AppImage";
+      sha256 = "sha256-zdMbKsaQMf1i9I07PgtzmyN8Ya2bbEgo8qkTakJa2dg=";
     };
   };
   grok-build-x86_64-linux = {
@@ -40,42 +40,42 @@
   };
   magpie-aarch64-linux = {
     pname = "magpie-aarch64-linux";
-    version = "0.1.7041";
+    version = "0.1.7733";
     src = fetchurl {
-      url = "https://usemagpie.ai/files/v0.1.7041/magpie-cli-linux-arm64";
-      sha256 = "sha256-nBqR7uaFF/e2HABIfgXeoGRMVvxEjCrq8qc+C4N6/mk=";
+      url = "https://usemagpie.ai/files/v0.1.7733/magpie-cli-linux-arm64";
+      sha256 = "sha256-msmb4HCkBiTZh+kj8Ez8p6AQWhbnV4sJRxfzF1frQnc=";
     };
   };
   magpie-desktop-aarch64-linux = {
     pname = "magpie-desktop-aarch64-linux";
-    version = "0.1.7041";
+    version = "0.1.7733";
     src = fetchurl {
-      url = "https://usemagpie.ai/files/v0.1.7041/magpie-linux-arm64";
-      sha256 = "sha256-nsYYEIx5ZZZj9gF91p74FwW5tdDr2gVR0iCk3HAharQ=";
+      url = "https://usemagpie.ai/files/v0.1.7733/magpie-linux-arm64";
+      sha256 = "sha256-Px+KcFZqiqHT3GXAF7Usnf++Lpolo5+PAGN5zHGE2kM=";
     };
   };
   magpie-desktop-icon = {
     pname = "magpie-desktop-icon";
-    version = "0.1.7041";
+    version = "0.1.7733";
     src = fetchurl {
-      url = "https://raw.githubusercontent.com/yetone/magpie/v0.1.7041/site/public/img/icon-256.png";
+      url = "https://raw.githubusercontent.com/yetone/magpie/v0.1.7733/site/public/img/icon-256.png";
       sha256 = "sha256-V0N8ZZbgWo/PxC1CiMAwqgDthraf411GTWnXAmFQxwQ=";
     };
   };
   magpie-desktop-x86_64-linux = {
     pname = "magpie-desktop-x86_64-linux";
-    version = "0.1.7041";
+    version = "0.1.7733";
     src = fetchurl {
-      url = "https://usemagpie.ai/files/v0.1.7041/magpie-linux-amd64";
-      sha256 = "sha256-rwl5RZ7KaHb58zf7qbeqIb5Wb2Mwlt4D16pEeGZHYhQ=";
+      url = "https://usemagpie.ai/files/v0.1.7733/magpie-linux-amd64";
+      sha256 = "sha256-CJRrO6afA2ToY53XtDQBV9SOFEhBwGNY+qLpc7VZQzU=";
     };
   };
   magpie-x86_64-linux = {
     pname = "magpie-x86_64-linux";
-    version = "0.1.7041";
+    version = "0.1.7733";
     src = fetchurl {
-      url = "https://usemagpie.ai/files/v0.1.7041/magpie-cli-linux-amd64";
-      sha256 = "sha256-3GqrOQjmSvlB5CW9YzaHgcXIxXqa0+SHQ6f3picadg4=";
+      url = "https://usemagpie.ai/files/v0.1.7733/magpie-cli-linux-amd64";
+      sha256 = "sha256-cfAqTiPRLx7k18WaLJpfsrL6j25IVDFo68AytAfslZU=";
     };
   };
   tredis = {
