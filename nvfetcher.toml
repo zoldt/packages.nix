@@ -51,6 +51,16 @@ fetch.url = "https://downloads.cursor.com/production/$ver"
 src.cmd = "curl -fsSL https://api2.cursor.sh/updates/api/download/stable/linux-arm64/cursor | jq -er '.downloadUrl | ltrimstr(\"https://downloads.cursor.com/production/\")'"
 fetch.url = "https://downloads.cursor.com/production/$ver"
 
+[stakpak-x86_64-linux]
+src.github = "stakpak/agent"
+src.prefix = "v"
+fetch.url = "https://github.com/stakpak/agent/releases/download/v$ver/stakpak-linux-x86_64.tar.gz"
+
+[stakpak-aarch64-linux]
+src.github = "stakpak/agent"
+src.prefix = "v"
+fetch.url = "https://github.com/stakpak/agent/releases/download/v$ver/stakpak-linux-aarch64.tar.gz"
+
 # fetch.github fetches the tag as nvfetcher's version, so the version keeps
 # the tag's "v"; the package drops it.
 [tredis]
