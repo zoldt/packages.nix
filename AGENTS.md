@@ -17,14 +17,25 @@ input.
 ## Core principles
 
 - **One way to do each thing.** Follow these rules even when nearby code
-  doesn't; update `AGENTS.md` in the same change when a rule changes.
-- **Research upstream APIs before writing code.** Check nixpkgs and upstream
-  NixOS / Home Manager options before packaging or writing a module here; say
-  what you checked if nothing fits.
+  doesn't; update `AGENTS.md` in the same change when a rule changes. Ask
+  before introducing a new recurring convention.
+- **Research upstream APIs before writing code.** Inspect actual public APIs,
+  top-level exports, helpers, and live docs before writing custom code,
+  wrappers, or glue — do not stop at the first snippet that appears to work.
+  Prefer nixpkgs packages, upstream NixOS / Home Manager options, Den
+  batteries (`den.batteries.*`), and built-in library helpers over custom code.
+  Do not write shell scripts or wrapper boilerplate when a pure flake output
+  (`flake.*` + `nix eval --raw`) or direct runnable package (`packages.<name>`)
+  already fits. When nothing upstream fits, briefly state what docs or exports
+  you checked and why before writing custom code.
 - **Code is the docs.** Put *why* in comments beside the code; keep
   `README.md` as an export/layout/command map and `AGENTS.md` for rules.
 - **Names and formatting.** Use kebab-case for files, packages, modules,
   aspects, and options. Format with `nix fmt` (`alejandra`).
+- **Scope and verification.** Treat docs-only requests as docs-only, keep
+  rules with the component that owns them, and verify the requested outcome on
+  the affected target before calling it fixed (reporting separately what was
+  edited, checked, and activated).
 
 ## Look up current docs first
 
@@ -63,6 +74,28 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
   and schema modules (`overlay`, `schema.conf`, `<feature>`) as `{ }` and
   `overlays.default` as `_final: _prev: { }` so `zen` can wire them
   immediately without defensive shims.
+- **Auto-discovery (`import-tree`) & layout**: Every `.nix` file under
+  `modules/` is imported automatically; prefix helper files or directories
+  imported explicitly with `_` so `import-tree` skips them. Keep flake/Den
+  wiring flat in `modules/` and put implementation details (including
+  `dev-shells/` with `nixd` + `alejandra`, never installed system-wide) in
+  domain directories.
+- **Flake output placement**: Use `flake.*` (no `perSystem`) for pure
+  system-independent outputs; use `perSystem` for repo utilities
+  (`devShells.*`, `formatter = pkgs.alejandra`, standalone runnable
+  `packages.<name>`). Expose runnable scripts/CLIs directly as
+  `packages.<name>` rather than adding redundant `apps.<name>` wrappers.
+- **Den & NixOS gotchas**:
+  - Keep `imports = [ ... ];` at the top level of a NixOS / Home Manager
+    module, never inside `lib.mkMerge`.
+  - Use `packages.schema.conf` / `den.schema.conf` for single-valued scalar
+    options; reserve `den.attributes` for multi-producer pools (readers
+    always receive a list).
+  - Deliver Home Manager config at top-level `homeManager` for aspects included
+    on a user or standalone home, and via `provides.to-users.homeManager` for
+    aspects included on a host targeting its hosted users.
+  - Never write defensive `lib.optional` existence-check shims for sibling
+    exports; rely on `{ }` stubs and real contracts.
 - **Packaging**: Keep one directory per package under `packages/<name>/`, use
   standard nixpkgs builders, and use proven source-update tooling (such as
   `nvfetcher` or `nix-update`) instead of hand-written update scripts.
@@ -73,7 +106,7 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 modules/
   dendritic.nix   # flake-file + den + packages namespace bootstrap, alejandra formatter
   defaults.nix    # shared defaults, packages.schema.conf, and { } stubs
-  dev-shells/     # repo devShells
+  dev-shells/     # repo devShells (nix.nix: nixd, alejandra)
   aspects/        # reusable NixOS / Home Manager aspects and custom options
 packages/
   <name>/         # one directory per custom non-AI package
@@ -83,8 +116,8 @@ packages/
 
 - Stage new `.nix` files explicitly by name (`git add <file>`, never
   `git add -A`) — flakes only see Git-tracked files.
-- Build every affected package, and run `nix fmt` and `nix flake check` before
-  pushing.
+- Build every affected package, and run `nix fmt` and `nix flake check`
+  (including `check-flake-file`) before pushing.
 - Call reusable CI workflows from [zoldt/.github](https://github.com/zoldt/.github)
   pinned by commit SHA instead of duplicating workflow YAML.
 - Land changes on `main` via pull requests on topic branches.
