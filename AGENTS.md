@@ -1,9 +1,9 @@
 # Agent instructions
 
 Greenfield [Den](https://github.com/denful/den) flake for custom **non-AI**
-packages and reusable NixOS / Home Manager modules and options. Consumed as a
+packages and reusable NixOS / Home Manager aspects and options. Consumed as a
 flake input by [zoldt/zen](https://github.com/zoldt/zen); see
-[README.md](README.md) for layout and commands.
+[README.md](README.md) for exports, layout, and commands.
 
 ## Scope and boundaries
 
@@ -22,7 +22,7 @@ input.
   NixOS / Home Manager options before packaging or writing a module here; say
   what you checked if nothing fits.
 - **Code is the docs.** Put *why* in comments beside the code; keep
-  `README.md` as a layout/command map and `AGENTS.md` for rules.
+  `README.md` as an export/layout/command map and `AGENTS.md` for rules.
 - **Names and formatting.** Use kebab-case for files, packages, modules,
   aspects, and options. Format with `nix fmt` (`alejandra`).
 
@@ -39,14 +39,30 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
   - `denful/den`
 - **Official docs**: https://den.denful.dev
 
-## Exported contract and conventions
+## Exported contract and Denful requirements
 
-- **Exports**:
+- **Published exports** (enumerated in [README.md](README.md)):
   - `packages.<system>.<name>` and `overlays.default` (consumers using
     `home-manager.useGlobalPkgs = true` apply the overlay on `nixos` only).
   - Den namespace `inputs.den.namespace "packages" true`
-    (`flake.denful.packages.*`) for reusable NixOS / Home Manager aspects and
-    custom options.
+    (`flake.denful.packages.*`): `overlay`, `schema.conf`, and reusable
+    `<feature>` aspects.
+- **Denful module requirements**:
+  - Expose reusable modules as Den aspects — inclusion activates them (no
+    `.enable` flags and no parallel `nixosModules` / `homeModules` boilerplate
+    unless an external non-Den consumer requires it).
+  - Parameterize via `packages.schema.*` or aspect custom submodules (never
+    export `__functor`-based factories or non-context named-arg factory
+    functions directly as top-level keys in `flake.denful.packages`; Den's
+    `namespace.nix` strips `__functor` on import, and `coercedProviderType`
+    treats named-arg functions as Den pipeline context bindings).
+  - Namespace-level `classes` merge automatically into `den.classes` on
+    import; namespace-level `schema` (`packages.schema.conf`) is imported
+    explicitly into `den.schema.conf` by `zen`.
+- **Empty-attrset stubbing**: During initial scaffolding, stub planned aspects
+  and schema modules (`overlay`, `schema.conf`, `<feature>`) as `{ }` and
+  `overlays.default` as `_final: _prev: { }` so `zen` can wire them
+  immediately without defensive shims.
 - **Packaging**: Keep one directory per package under `packages/<name>/`, use
   standard nixpkgs builders, and use proven source-update tooling (such as
   `nvfetcher` or `nix-update`) instead of hand-written update scripts.
@@ -56,7 +72,7 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 ```text
 modules/
   dendritic.nix   # flake-file + den + packages namespace bootstrap, alejandra formatter
-  defaults.nix    # shared defaults and options
+  defaults.nix    # shared defaults, packages.schema.conf, and { } stubs
   dev-shells/     # repo devShells
   aspects/        # reusable NixOS / Home Manager aspects and custom options
 packages/
