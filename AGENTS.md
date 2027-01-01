@@ -9,10 +9,10 @@ flake input by [zoldt/zen](https://github.com/zoldt/zen); see
 
 This repo owns custom non-AI packages not in nixpkgs and reusable NixOS / Home
 Manager aspects and custom options. Put AI harnesses and AI tools in
-`zoldt/agents.nix`, Neovim in `zoldt/nvim.nix`, host configs in `zoldt/zen`,
-and secrets in `zoldt/secrets.nix`. Ignore `zoldt/packages.nix.old` unless
-intentionally porting a package into Den. Never add `zoldt/zen` as a flake
-input.
+`zoldt/agents.nix`, Neovim and reusable dev shells in `zoldt/dev.nix`, host
+configs in `zoldt/zen`, and secrets in `zoldt/secrets.nix`. Ignore
+`zoldt/packages.nix.old` unless intentionally porting a package into Den. Never
+add `zoldt/zen` as a flake input.
 
 ## Core principles
 
@@ -31,7 +31,9 @@ input.
 - **Code is the docs.** Put *why* in comments beside the code; keep
   `README.md` as an export/layout/command map and `AGENTS.md` for rules.
 - **Names and formatting.** Use kebab-case for files, packages, modules,
-  aspects, and options. Format with `nix fmt` (`alejandra`).
+  aspects, and options. Format with `nix fmt` (`pkgs.nixfmt-tree`, official RFC
+  166 `nixfmt` with `[ whitespace ]` and `{ whitespace }`). `flake-file.formatter`
+  uses its built-in default `pkgs: pkgs.nixfmt` — do not override it.
 - **Scope and verification.** Treat docs-only requests as docs-only, keep
   rules with the component that owns them, and verify the requested outcome on
   the affected target before calling it fixed (reporting separately what was
@@ -58,10 +60,16 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
   - Den namespace `inputs.den.namespace "packages" true`
     (`flake.denful.packages.*`): `overlay`, `schema.conf`, and reusable
     `<feature>` aspects.
+  - `devShells.<system>.nix` (aliased to `devShells.<system>.default`).
 - **Denful module requirements**:
   - Expose reusable modules as Den aspects — inclusion activates them (no
     `.enable` flags and no parallel `nixosModules` / `homeModules` boilerplate
     unless an external non-Den consumer requires it).
+  - Always include a `description` string on any custom `den.classes.<name>`
+    or `packages.classes.<name>` declaration (required by Den's
+    `classSchemaType`).
+  - Use direct nesting for new sub-aspects (`packages.<group>.<child>`),
+    reserving `provides` for cross-entity routing (`provides.to-users.homeManager`).
   - Parameterize via `packages.schema.*` or aspect custom submodules (never
     export `__functor`-based factories or non-context named-arg factory
     functions directly as top-level keys in `flake.denful.packages`; Den's
@@ -78,11 +86,16 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
   `modules/` is imported automatically; prefix helper files or directories
   imported explicitly with `_` so `import-tree` skips them. Keep flake/Den
   wiring flat in `modules/` and put implementation details (including
-  `dev-shells/` with `nixd` + `alejandra`, never installed system-wide) in
-  domain directories.
+  `dev-shells/`, never installed system-wide) in domain directories.
+- **Dev shell convention**: `modules/dev-shells/nix.nix` exposes
+  `devShells.<system>.nix` (aliased to `devShells.<system>.default`) and
+  inherits from [zoldt/dev.nix](https://github.com/zoldt/dev.nix)
+  (`inputsFrom = [ inputs.dev.devShells.${system}.nix ]` or includes
+  `inputs'.dev.packages.default`) so Trent's `nvf` Neovim, `nixd`, `nixfmt`,
+  and `nixfmt-tree` are always available in the shell.
 - **Flake output placement**: Use `flake.*` (no `perSystem`) for pure
   system-independent outputs; use `perSystem` for repo utilities
-  (`devShells.*`, `formatter = pkgs.alejandra`, standalone runnable
+  (`devShells.*`, `formatter = pkgs.nixfmt-tree`, standalone runnable
   `packages.<name>`). Expose runnable scripts/CLIs directly as
   `packages.<name>` rather than adding redundant `apps.<name>` wrappers.
 - **Den & NixOS gotchas**:
@@ -99,14 +112,16 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 - **Packaging**: Keep one directory per package under `packages/<name>/`, use
   standard nixpkgs builders, and use proven source-update tooling (such as
   `nvfetcher` or `nix-update`) instead of hand-written update scripts.
-- **Declarative `flake.nix`**: Edit `flake-file.inputs` and run
-  `nix run .#write-flake`; never hand-edit `flake.nix`.
+- **Standard `nixpkgs` URL & declarative `flake.nix`**: Set
+  `flake-file.inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";`.
+  Edit `flake-file.inputs` and run `nix run .#write-flake`; never hand-edit
+  `flake.nix`.
 
 ```text
 modules/
-  dendritic.nix   # flake-file + den + packages namespace bootstrap, alejandra formatter
+  dendritic.nix   # flake-file + den + packages namespace bootstrap, nixfmt-tree formatter
   defaults.nix    # shared defaults, packages.schema.conf, and { } stubs
-  dev-shells/     # repo devShells (nix.nix: nixd, alejandra)
+  dev-shells/     # repo devShells (nix.nix: inherits zoldt/dev.nix)
   aspects/        # reusable NixOS / Home Manager aspects and custom options
 packages/
   <name>/         # one directory per custom non-AI package
