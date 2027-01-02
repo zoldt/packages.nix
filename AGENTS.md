@@ -98,7 +98,11 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
   `modules/` is imported automatically; prefix helper files or directories
   imported explicitly with `_` so `import-tree` skips them. Keep flake/Den
   wiring flat in `modules/` and put implementation details (including
-  `dev-shells/`, never installed system-wide) in domain directories.
+  `dev-shells/`, never installed system-wide) in domain directories. Any module
+  that only exists to provide a function for other modules must live in a
+  `lib/` (auto-imported, exposing `flake.lib.*` / `den.lib.*`) or `_lib/`
+  (skipped by `import-tree`, imported explicitly) directory, named
+  `<function-name>.nix` in kebab-case matching the function it provides.
 - **Dev shell convention**: `modules/dev-shells/nix.nix` exposes
   `devShells.<system>.nix` (aliased to `devShells.<system>.default`) and
   inherits from [zoldt/dev.nix](https://github.com/zoldt/dev.nix)
@@ -142,6 +146,7 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 modules/
   dendritic.nix   # flake-file + den + packages namespace bootstrap, nixfmt-tree formatter
   defaults.nix    # shared defaults, packages.schema.conf, and { } stubs
+  lib/ / _lib/    # function-only helpers named <function-name>.nix (kebab-case)
   dev-shells/     # repo devShells (nix.nix: inherits zoldt/dev.nix)
   aspects/        # nixosModules.* / homeModules.* implementations + thin Den wrappers
 packages/
