@@ -16,13 +16,28 @@ repository rules, Denful module requirements, and verification workflow.
 | --- | --- | --- | --- |
 | `packages.<system>.<name>` | Nix packages | `{ }` | Custom non-AI packages not in nixpkgs |
 | `overlays.default` | nixpkgs overlay | `_final: _prev: { }` | Adds custom non-AI packages to `pkgs` (applied on `nixos` only under `home-manager.useGlobalPkgs = true`) |
-| `denful.packages.overlay` | Den aspect | `{ }` | Applies `overlays.default` on `nixos` hosts in `zen` |
+| `nixosModules.default` | NixOS module | `{ }` | Standard module (single source of truth) for reusable NixOS features and typed options (backend-agnostic secret inputs if credentials are needed — no `sops-nix` coupling) |
+| `nixosModules.overlay` | NixOS module | `{ }` | Standard module applying `overlays.default` to `nixpkgs.overlays` |
+| `homeModules.default` | Home Manager module | `{ }` | Standard module (single source of truth) for reusable Home Manager features and typed options |
+| `denful.packages.overlay` | Den aspect | `{ }` | Thin wrapper importing `nixosModules.overlay` on `nixos` hosts in `zen` |
 | `denful.packages.schema.conf` | Den schema module | `{ }` | Optional shared entity schema options for reusable aspects |
-| `denful.packages.<feature>` | Den aspects | `{ }` | Reusable NixOS / Home Manager feature aspects added as needed |
+| `denful.packages.<feature>` | Den aspects | `{ }` | Thin wrappers around `nixosModules.default` / `homeModules.default` features added as needed |
 | `devShells.<system>.nix` (aliased to `devShells.<system>.default`) | Dev shell | *(from `zoldt/dev.nix`)* | Inherits `inputs.dev.devShells.${system}.nix` (`nvim`, `nixd`, `nixfmt`, `nixfmt-tree`) |
 | `formatter.<system>` | Formatter | `pkgs.nixfmt-tree` | Official RFC 166 `nixfmt` via `nixfmt-tree` |
 
-Consuming from `zoldt/zen`:
+### Usage
+
+Standard NixOS / Home Manager:
+
+```nix
+imports = [
+  inputs.packages.nixosModules.overlay
+  inputs.packages.nixosModules.default
+  # or inputs.packages.homeModules.default
+];
+```
+
+Denful in `zoldt/zen`:
 
 ```nix
 imports = [ (inputs.den.namespace "packages" [ inputs.packages ]) ];
@@ -38,7 +53,7 @@ den.schema.host.includes = [ packages.overlay ];
 | `modules/dendritic.nix` | `flake-file`, `den`, and `packages` namespace bootstrap + `nixfmt-tree` formatter |
 | `modules/defaults.nix` | Shared defaults, `packages.schema.conf`, and `{ }` stubs |
 | `modules/dev-shells/nix.nix` | Repo `devShells.nix` / `default` inheriting from `zoldt/dev.nix` |
-| `modules/aspects/` | Reusable NixOS / Home Manager aspects (auto-imported by `import-tree`) |
+| `modules/aspects/` | `nixosModules.*` / `homeModules.*` implementations + thin `denful.packages.*` wrappers (auto-imported by `import-tree`) |
 | `packages/<name>/` | One directory per custom non-AI package |
 | `.mcp.json` | Project MCP servers (`context7`, `deepwiki`) |
 | `AGENTS.md` | Rules, Denful contract, and verification workflow |

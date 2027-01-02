@@ -57,31 +57,37 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 - **Published exports** (enumerated in [README.md](README.md)):
   - `packages.<system>.<name>` and `overlays.default` (consumers using
     `home-manager.useGlobalPkgs = true` apply the overlay on `nixos` only).
-  - Den namespace `inputs.den.namespace "packages" true`
+  - Standard modules (single source of truth): `nixosModules.default`,
+    `nixosModules.overlay`, and `homeModules.default`.
+  - Thin Den namespace wrappers via `inputs.den.namespace "packages" true`
     (`flake.denful.packages.*`): `overlay`, `schema.conf`, and reusable
     `<feature>` aspects.
   - `devShells.<system>.nix` (aliased to `devShells.<system>.default`).
-- **Denful module requirements**:
-  - Expose reusable modules as Den aspects — inclusion activates them (no
-    `.enable` flags and no parallel `nixosModules` / `homeModules` boilerplate
-    unless an external non-Den consumer requires it).
+- **Dual export & Denful module requirements**:
+  - `nixosModules.*` and `homeModules.*` are the **single source of truth**
+    with typed options (and `.enable` flags) so this flake works identically
+    to any standard NixOS / Home Manager flake.
+  - Thin `denful.packages.*` aspects wrap those modules without duplicating
+    logic (inclusion activates a Den aspect).
   - Always include a `description` string on any custom `den.classes.<name>`
     or `packages.classes.<name>` declaration (required by Den's
     `classSchemaType`).
   - Use direct nesting for new sub-aspects (`packages.<group>.<child>`),
     reserving `provides` for cross-entity routing (`provides.to-users.homeManager`).
-  - Parameterize via `packages.schema.*` or aspect custom submodules (never
-    export `__functor`-based factories or non-context named-arg factory
-    functions directly as top-level keys in `flake.denful.packages`; Den's
-    `namespace.nix` strips `__functor` on import, and `coercedProviderType`
-    treats named-arg functions as Den pipeline context bindings).
+  - Parameterize via typed module options, `packages.schema.*`, or aspect
+    custom submodules (never export `__functor`-based factories or non-context
+    named-arg factory functions directly as top-level keys in
+    `flake.denful.packages`; Den's `namespace.nix` strips `__functor` on import,
+    and `coercedProviderType` treats named-arg functions as Den pipeline
+    context bindings).
   - Namespace-level `classes` merge automatically into `den.classes` on
     import; namespace-level `schema` (`packages.schema.conf`) is imported
     explicitly into `den.schema.conf` by `zen`.
-- **Empty-attrset stubbing**: During initial scaffolding, stub planned aspects
-  and schema modules (`overlay`, `schema.conf`, `<feature>`) as `{ }` and
-  `overlays.default` as `_final: _prev: { }` so `zen` can wire them
-  immediately without defensive shims.
+- **Empty-attrset stubbing**: During initial scaffolding, stub planned modules
+  (`nixosModules.{default,overlay}`, `homeModules.default`), aspects (`overlay`,
+  `<feature>`), and `schema.conf` as `{ }`, and `overlays.default` as
+  `_final: _prev: { }`, so `zen` can wire them immediately without defensive
+  shims.
 - **Auto-discovery (`import-tree`) & layout**: Every `.nix` file under
   `modules/` is imported automatically; prefix helper files or directories
   imported explicitly with `_` so `import-tree` skips them. Keep flake/Den
@@ -109,6 +115,10 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
     aspects included on a host targeting its hosted users.
   - Never write defensive `lib.optional` existence-check shims for sibling
     exports; rely on `{ }` stubs and real contracts.
+- **Backend-agnostic secrets**: Never import or couple to `sops-nix` or declare
+  `sops.*` options in `packages.nix`. If a reusable module needs credentials,
+  expose backend-agnostic secret-input options (`file`, `env`, `command`) so
+  consumers wire secrets from `secrets.nix`, `agenix`, OpenBao, or plain files.
 - **Packaging**: Keep one directory per package under `packages/<name>/`, use
   standard nixpkgs builders, and use proven source-update tooling (such as
   `nvfetcher` or `nix-update`) instead of hand-written update scripts.
@@ -122,7 +132,7 @@ modules/
   dendritic.nix   # flake-file + den + packages namespace bootstrap, nixfmt-tree formatter
   defaults.nix    # shared defaults, packages.schema.conf, and { } stubs
   dev-shells/     # repo devShells (nix.nix: inherits zoldt/dev.nix)
-  aspects/        # reusable NixOS / Home Manager aspects and custom options
+  aspects/        # nixosModules.* / homeModules.* implementations + thin Den wrappers
 packages/
   <name>/         # one directory per custom non-AI package
 ```
