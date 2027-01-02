@@ -66,7 +66,13 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
 - **Dual export & Denful module requirements**:
   - `nixosModules.*` and `homeModules.*` are the **single source of truth**
     with typed options (and `.enable` flags) so this flake works identically
-    to any standard NixOS / Home Manager flake.
+    to any standard NixOS / Home Manager flake. Declare
+    `options.flake.homeModules = lib.mkOption { type = lib.types.lazyAttrsOf lib.types.deferredModule; default = { }; };`
+    in `modules/defaults.nix` (`flake-parts` does not declare
+    `flake.homeModules` — do not add a `home-manager` input just for that
+    option). Give dual-exported modules explicit `key` strings (e.g.
+    `key = "packages.nix#homeModules.default"`) so repeated imports deduplicate
+    cleanly.
   - Thin `denful.packages.*` aspects wrap those modules without duplicating
     logic (inclusion activates a Den aspect).
   - Always include a `description` string on any custom `den.classes.<name>`
@@ -117,14 +123,19 @@ Check live docs via `.mcp.json` or upstream before guessing Den or Nix APIs:
     exports; rely on `{ }` stubs and real contracts.
 - **Backend-agnostic secrets**: Never import or couple to `sops-nix` or declare
   `sops.*` options in `packages.nix`. If a reusable module needs credentials,
-  expose backend-agnostic secret-input options (`file`, `env`, `command`) so
-  consumers wire secrets from `secrets.nix`, `agenix`, OpenBao, or plain files.
+  standardize on a single mutually-exclusive typed secret-source submodule
+  (`{ file; env; command; }`) so consumers wire secrets from `secrets.nix`,
+  `agenix`, OpenBao, or plain files.
 - **Packaging**: Keep one directory per package under `packages/<name>/`, use
   standard nixpkgs builders, and use proven source-update tooling (such as
   `nvfetcher` or `nix-update`) instead of hand-written update scripts.
 - **Standard `nixpkgs` URL & declarative `flake.nix`**: Set
-  `flake-file.inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";`.
-  Edit `flake-file.inputs` and run `nix run .#write-flake`; never hand-edit
+  `flake-file.inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";`
+  and use `github:denful/flake-file` (not the legacy `github:vic/flake-file`
+  redirect). Bootstrap a fresh repo once with
+  `nix flake init -t github:denful/flake-file#dendritic` (or a minimal
+  bootstrap `flake.nix` refreshed with `nix run .#write-flake`); thereafter
+  edit `flake-file.inputs` and run `nix run .#write-flake` — never hand-edit
   `flake.nix`.
 
 ```text
